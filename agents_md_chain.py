@@ -136,7 +136,12 @@ def main():
     if args.max_bytes < 0:
         parser.error("--max-bytes must be nonnegative")
     try:
-        cwd = args.directory.expanduser().resolve(strict=True)
+        try:
+            cwd = args.directory.expanduser().resolve(strict=True)
+        except FileNotFoundError:
+            parser.error(f"directory not found: {args.directory} "
+                         "(pass the directory where you start Codex; "
+                         "path/to/working-directory in the README is a placeholder)")
         if not cwd.is_dir():
             parser.error(f"not a directory: {cwd}")
         codex_home = args.codex_home.expanduser().absolute()

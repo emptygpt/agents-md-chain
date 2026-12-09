@@ -11,6 +11,8 @@ From this checkout, pass the directory in your project where you start Codex:
 python3 agents_md_chain.py path/to/working-directory
 ```
 
+`path/to/working-directory` is a placeholder: replace it with a real directory, for example `.` for the current directory. A path that does not exist exits with `directory not found`.
+
 In the output, check `Path`, `Status`, `Loaded B`, and `Left B`.
 
 Python 3.8+ standard library only. This is a static check of a fresh startup for one local directory.

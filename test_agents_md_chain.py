@@ -127,7 +127,7 @@ class ChainTests(unittest.TestCase):
                 self.assertEqual(self.rows[leaf]["status"], status)
 
     def test_invalid_directory_and_negative_budget_are_cli_errors(self):
-        for args, text in [([str(self.module / "missing")], "missing"),
+        for args, text in [([str(self.module / "missing")], "directory not found"),
                            ([str(self.module), "--max-bytes", "-1"], "must be nonnegative")]:
             result = subprocess.run([sys.executable, str(CLI), *args],
                                     capture_output=True, text=True)
