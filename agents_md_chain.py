@@ -2,6 +2,7 @@
 """Explain the Codex startup instruction chain for one local directory."""
 
 import argparse
+import errno
 import json
 import os
 from pathlib import Path
@@ -24,6 +25,10 @@ def file_size(path):
         meta = path.stat()
     except (FileNotFoundError, NotADirectoryError):
         return None
+    except OSError as error:
+        if error.errno == errno.ELOOP:  # symlink loop: not a usable file
+            return None
+        raise
     return meta.st_size if stat.S_ISREG(meta.st_mode) else None
 
 
@@ -66,8 +71,14 @@ def inspect_chain(cwd, codex_home, max_bytes, markers, fallbacks, untrusted):
                 if not global_scope and remaining == 0:
                     status = "disabled" if max_bytes == 0 else "budget-exhausted"
                 else:
-                    with path.open("rb") as stream:
-                        data = stream.read() if global_scope else stream.read(remaining)
+                    try:
+                        with path.open("rb") as stream:
+                            data = stream.read() if global_scope else stream.read(remaining)
+                    except PermissionError:
+                        rows.append(dict(scope=scope, path=str(path), status="unreadable",
+                                         file_bytes=size, loaded_bytes=0,
+                                         remaining_project_bytes=remaining, shadowed_by=None))
+                        continue
                     if has_text(data):
                         selected = path
                         included = len(data)
